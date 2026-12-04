@@ -12,7 +12,7 @@ Canonical files:
   block, `plan:` check).
 - `candy/plugin-http/` — the Go source: `plugin.go`, `schema/http.cue` (the
   self-contained `#HttpInput`), `params/cue_types_gen.go`, `cmd/serve/main.go`.
-- `.github/workflows/tag-on-merge.yml` — CalVer tag + `CHANGELOG/` on merge.
+- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
 - `README.md` — user overview only; never agent guidance.
 
 ## Load these skills first (R0)
@@ -47,5 +47,4 @@ Canonical files:
 
 - The authoritative rulebook is the umbrella `AGENTS.md` in
   `opencharly/opencharly` and `charly/AGENTS.md` in the charly repo. Load
-  `/charly-internals:git-workflow` before any git/PR action; history lives in
-  `CHANGELOG/`. Do not restate its rules here.
+  `/charly-internals:git-workflow` before any git/PR action; history is `git log`. Do not restate its rules here.
