@@ -11,3 +11,73 @@
 discover:
     - path: candy
       recursive: true
+
+# ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# THE BED for the http verb.
+#
+# A `kind:local` TEMPLATE installs nothing and carries no plan; the deploy that
+# composes it is `disposable: true`, so `charly check run` may create and remove
+# it. The fixture is an HTTP responder this bed starts and stops, so the probe
+# does not depend on whatever a host happens to serve.
+# ---------------------------------------------------------------------------
+plugin-http-bed-base:
+    local:
+        description: |-
+            Minimal kind:local template for the http bed: installs nothing and carries
+            no plan; the checks live on the deploy that composes it.
+        candy: []
+check-plugin-http-verb:
+    local:
+        from: plugin-http-bed-base
+        host: local
+        disposable: true
+        lifecycle: test
+        plan:
+            - check: an HTTP responder is started for the probe
+              id: http-server-started
+              context: [runtime]
+              timeout: 120s
+              exit_status: 0
+              command:
+                in_container: false
+                command: |
+                    set -eu
+                    rm -f /tmp/plugin-http-bed.pid
+                    setsid bash -c 'while :; do printf "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok" | nc -l 127.0.0.1 39472 >/dev/null 2>&1; done' </dev/null >/dev/null 2>&1 &
+                    echo $! > /tmp/plugin-http-bed.pid
+                    echo "responder pid $(cat /tmp/plugin-http-bed.pid)"
+            - check: diagnostic — a host command can reach the responder
+              id: http-fixture-reachable
+              context: [runtime]
+              timeout: 120s
+              exit_status: 0
+              stdout:
+                contains: '200'
+              command:
+                in_container: false
+                command: |
+                    set -eu
+                    curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:39472/
+            - check: the http verb matches the status the responder returns
+              id: http-verb-dispatches
+              context: [runtime]
+              timeout: 120s
+              http: {http: "http://127.0.0.1:39472/", status: 200}
+            - check: the responder fixture is stopped
+              id: http-server-stopped
+              context: [runtime]
+              timeout: 120s
+              exit_status: 0
+              command:
+                in_container: false
+                command: |
+                    set -eu
+                    if [ -f /tmp/plugin-http-bed.pid ]; then kill -- -"$(cat /tmp/plugin-http-bed.pid)" 2>/dev/null || true; rm -f /tmp/plugin-http-bed.pid; fi
+                    echo "responder stopped"
