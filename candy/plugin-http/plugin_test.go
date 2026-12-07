@@ -46,6 +46,9 @@ func (c *fakeCC) Box() string                                               { re
 func (c *fakeCC) Instance() string                                          { return "" }
 func (c *fakeCC) Distros() []string                                         { return nil }
 func (c *fakeCC) AddBackground(int)                                         {}
+func (c *fakeCC) InvokeProvider(context.Context, string, string, string, []byte, []byte) ([]byte, error) {
+	return nil, nil
+}
 
 // TestHTTPVerb_LiveViaHTTPDo proves the live path builds the request from the op + matches
 // the cc.HTTPDo response (status + body), and FAILS on a status mismatch. The verb dials
