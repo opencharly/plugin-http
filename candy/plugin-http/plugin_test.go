@@ -83,3 +83,7 @@ func TestHTTPVerb_BoxViaCurl(t *testing.T) {
 		t.Fatalf("box curl 503 vs status:200: want fail, got %v", resBad.Status)
 	}
 }
+
+func (c *fakeCC) InvokeProvider(context.Context, string, string, string, []byte, []byte) ([]byte, error) {
+	return nil, nil
+}
