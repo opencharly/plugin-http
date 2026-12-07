@@ -86,4 +86,3 @@ func TestHTTPVerb_BoxViaCurl(t *testing.T) {
 		t.Fatalf("box curl 503 vs status:200: want fail, got %v", resBad.Status)
 	}
 }
-
