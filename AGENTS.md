@@ -1,50 +1,43 @@
-# AGENTS.md — plugin-http
+# plugin-http — agent rules
 
-Standalone plugin repo for the host-coupled `http` check verb (`verb:http`). The
-plugin is a Go module at `candy/plugin-http/` (module path
-`github.com/opencharly/plugin-http/candy/plugin-http`); the root `charly.yml`
-only declares `discover: candy` so the repo is a project and its candy is
-scanned.
+> The org rulebook is the umbrella [`AGENTS.md`](https://github.com/opencharly/opencharly/blob/main/AGENTS.md)
+> (opencharly/opencharly). It governs this repo. This file adds the rules only this repo has; read
+> the org rulebook first. The D-numbers are rows of the umbrella's
+> [`DESIGN.md`](https://github.com/opencharly/opencharly/blob/main/DESIGN.md).
 
-Canonical files:
+## C0 for this repo
 
-- `candy/plugin-http/charly.yml` — the `plugin-http:` candy entity (`plugin:`
-  block, `plan:` check).
-- `candy/plugin-http/` — the Go source: `plugin.go`, `schema/http.cue` (the
-  self-contained `#HttpInput`), `params/cue_types_gen.go`, `cmd/serve/main.go`.
-- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
-- `README.md` — user overview only; never agent guidance.
+- `/charly-internals:plugin` — before any change to the verb or its manifest.
+- `/charly-internals:go` — before any change to Go code or to `schema/http.cue`.
+- `/charly-check:check` — before a check is written or run.
 
-## Load these skills first (R0)
+## One implementation asks, from the venue
 
-- `/charly-internals:plugin` — the plugin authoring reference: the `plugin:`
-  block, the unified Provider model, the per-plugin CUE-schema contract,
-  placement. Load before touching the provider or schema.
-- `/charly-check:check` — the declarative check-step surface the `http:` verb is
-  authored through (the check verb catalog).
-- `/charly-internals:git-workflow` — before any git/PR action.
+*Enforces: C3 (D-VERB-8, D-VENUE-5), C4.* **When:** you change how the verb reaches a server. **Do:** open every
+connection with the host method `forward`, those of a redirect too, and read certificate authorities in the venue.
+Never add a second way, such as `curl`: a field that only one of two ways knows passes unread in the other.
+**Done when:** `TestTheAnswerOfAServerOfTheVenueIsCompared`, `TestACertificateIsJudgedAsInTheVenue` and
+`TestNoConnectionOutlivesTheCheck` pass. *Detail:* `/charly-internals:plugin`.
 
-## Build / validate / test
+## The schema is the one source of the input
 
-- `go build ./...` in `candy/plugin-http/` — compile the plugin module.
-- `go test ./...` in `candy/plugin-http/` — the plugin's Go tests.
-- `charly box validate` at the repo root — the structural check (the candy +
-  `plugin:` block, CUE schema).
-- The merge gate is the **org-wide** `charly/pr-validator` (required check
-  `validate / validate`, defined in `opencharly/.github`); this repo has **no**
-  per-repo candy gate.
-- The changed path is exercised by any check bed composing the `http:` verb.
+*Enforces: C4 (D-SCH-3, D-VERB-3, D-VERB-9).* **When:** you change what a check may write under `http`.
+**Do:** edit `#HttpCheck` in `schema/http.cue` and run `go test ./params -update`, which writes
+`params/cue_types_gen.go`. `#HttpCheck` describes the value under the word, never the word as a key, and
+none of the check's own fields, such as `run_as`, `timeout` and `retry`: they are `spec`'s, the same for
+every verb. **Done when:** `TestTheSchemaTakesAnAddressOrAnEndpoint` has a case for the change, and
+`go test ./...` passes without `-update`. *Detail:* `/charly-internals:go`, `/charly-check:check`.
 
-## Modify this repo
+## The gate
 
-- Edit the `plugin-http:` candy entity, the Go source, and `schema/http.cue`
-  **together** — the schema is the single source for the verb's `params/`
-  struct.
-- The host and in-container paths differ by design (`cc.HTTPDo` vs `curl`);
-  keep both in step when a field changes.
+Before a push, run the commands of every class the change has, in this repository's root.
 
-## Landing
+| Change class | Command |
+|---|---|
+| Go code or the schema | `go vet ./...`, `golangci-lint run ./...`, `go test -race ./...` |
+| A `charly.yml` | `charly box validate` |
 
-- The authoritative rulebook is the umbrella `AGENTS.md` in
-  `opencharly/opencharly` and `charly/AGENTS.md` in the charly repo. Load
-  `/charly-internals:git-workflow` before any git/PR action; history is `git log`. Do not restate its rules here.
+## Where things are documented
+
+- `README.md` — what the verb does and how a check uses it.
+- `schema/http.cue` — the input the verb takes.
