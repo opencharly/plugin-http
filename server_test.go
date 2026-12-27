@@ -1,6 +1,7 @@
 package httpcheck
 
 import (
+	"context"
 	"encoding/pem"
 	"fmt"
 	"io"
@@ -252,5 +253,49 @@ func TestThePluginAnswersAnErrorWhenItMayNotAsk(t *testing.T) {
 	}
 	if seen, failed := plugintest.Check(t.Context(), t, plugin, "port", check{"url": "http://a/"}, nil); !strings.HasPrefix(failed, "invalid: ") {
 		t.Errorf("a call for another verb was served: %+v, error %q", seen, failed)
+	}
+}
+
+// A cancelled call stops the request where it runs and answers cancelled, never a failed verdict
+// (D-PROTO-8). The request is bound to the check's context, so the server sees it end.
+func TestACancelledCheckStopsTheRequest(t *testing.T) {
+	for name, path := range map[string]string{"before the answer": "/hold", "while the body is read": "/body"} {
+		t.Run(name, func(t *testing.T) {
+			started := make(chan struct{})
+			stopped := make(chan struct{})
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if path == "/body" {
+					w.Header().Set("Content-Length", "100")
+					_, _ = fmt.Fprint(w, "half")
+					w.(http.Flusher).Flush()
+				}
+				close(started)
+				<-r.Context().Done()
+				close(stopped)
+			}))
+			defer server.Close()
+			venue := plugintest.NewVenue("")
+			venue.Listen("web.internal:80", server.Listener.Addr().String())
+			plugin := plugintest.Start(t, "./cmd/serve", venue)
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			done := make(chan string, 1)
+			go func() {
+				input := check{"url": "http://web.internal" + path, "body": check{"equals": "whole"}}
+				_, failed := plugintest.Check(ctx, t, plugin, "http", input, nil)
+				done <- failed
+			}()
+			<-started
+			cancel()
+			failed := <-done
+			if !strings.HasPrefix(failed, "cancelled: ") {
+				t.Errorf("a cancelled check answered %q, want cancelled", failed)
+			}
+			select {
+			case <-stopped:
+			case <-time.After(10 * time.Second):
+				t.Errorf("the request kept running after the call was cancelled")
+			}
+		})
 	}
 }

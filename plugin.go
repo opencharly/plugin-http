@@ -69,9 +69,6 @@ func observe(ctx context.Context, check *sdk.VerbCheck, in input) (spec.CheckOut
 	}
 	asked := fmt.Sprintf("%s %s", request.Method, address.Redacted())
 	response, err := client.Do(request)
-	if err := ctx.Err(); err != nil {
-		return spec.CheckOutput{}, err
-	}
 	if unasked := (*callerror.Error)(nil); errors.As(err, &unasked) {
 		return spec.CheckOutput{}, unasked // the server could not be asked, which is no answer of the server
 	}
@@ -91,9 +88,6 @@ func observe(ctx context.Context, check *sdk.VerbCheck, in input) (spec.CheckOut
 	}
 	if in.Body.Op != "" {
 		body, err := io.ReadAll(response.Body)
-		if err := ctx.Err(); err != nil {
-			return spec.CheckOutput{}, err
-		}
 		if err != nil {
 			return kit.Failf("%s: the body ends early: %s", seen, err), nil
 		}
