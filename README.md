@@ -4,8 +4,8 @@ The `http` check verb: sends one HTTP request from where the check runs, and com
 
 ## What it provides
 
-- `verb:http` — takes a `url`, or the name of an `endpoint` that the check's stack provides. An endpoint gives the
-  whole address, so nobody writes it twice; its `protocol` must be `http`. The check passes when the server answers
+- `verb:http` — takes exactly one of a `url`, or the name of an `endpoint` that the check's stack provides. An
+  endpoint gives the whole address, so nobody writes it twice; its `protocol` must be `http`. The check passes when the server answers
   and everything the check names holds.
 
 | Field | What it says |
