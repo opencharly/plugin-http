@@ -98,7 +98,7 @@ func TestTheAnswerOfAServerOfTheVenueIsCompared(t *testing.T) {
 		{check{"url": web + "/away", "header": check{"X-Seen": check{"contains": "other.internal:81"}}}, ""},
 		{check{"url": web + "/cut", "status": 200}, ""},
 		{check{"url": web + "/cut", "body": check{"not": check{"contains": "whole"}}}, "the body ends early"},
-		{check{"url": "http://user:hidden@web.internal/", "status": 1}, "http://user:xxxxx@web.internal/"},
+		{check{"url": "http://user:hidden@web.internal/", "status": 404}, "http://user:xxxxx@web.internal/"},
 		{check{"endpoint": "page", "body": check{"contains": "/page"}, "header": check{"X-Seen": check{"contains": "web.internal:7000"}}}, ""},
 		{check{"endpoint": "plain", "body": check{"contains": `"/"`}}, ""},
 		{check{"endpoint": "rpc"}, `invalid: the endpoint rpc speaks "grpc"`},

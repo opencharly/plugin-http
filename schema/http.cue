@@ -11,15 +11,18 @@ _requestMethod: [string]: schema.#NativeRow
 _requestMethod: {get: {native: "GET"}, post: {native: "POST"}, put: {native: "PUT"}, delete: {native: "DELETE"}, head: {native: "HEAD"}} @vocab(http)
 _requestMethodWord: [for w, _ in _requestMethod {w}]
 
+// #HttpStatus — an HTTP status code; a written value is always compared, never read as absent.
+#HttpStatus: int & >=100 & <600
+
 // #HttpRequestFields — the request, and what its answer must be.
 #HttpRequestFields: {
 	request_method: *"get" | or(_requestMethodWord)
-	status?:        int
+	status?:        #HttpStatus
 	body?:          schema.#Matcher
 	header?: {[schema.#HeaderName]: schema.#Matcher}
 	request_body?:    schema.#Text
 	allow_insecure?:  bool
-	follow_redirect?: bool // absent: a redirect is followed
+	follow_redirect: *true | bool // absent: a redirect is followed
 	ca_file?:         schema.#AbsPath
 }
 
@@ -31,3 +34,7 @@ _requestMethodWord: [for w, _ in _requestMethod {w}]
 
 // #HttpCheck — what a check writes under `http`: exactly one of the forms.
 #HttpCheck: or([for _, a in #HttpCheckAlt {a}])
+
+// #HttpAccess — the accesses of its venue the verb needs (D-VENUE-2, D-SCH-10): `forward` to reach the
+// server, and `exec` where the place's trusted certificate authorities are read for `https`.
+#HttpAccess: ["forward", "exec"]

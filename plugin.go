@@ -49,7 +49,7 @@ type input struct {
 	Header         map[spec.HeaderName]spec.Matcher `json:"header"`
 	RequestBody    spec.Text                        `json:"request_body"`
 	AllowInsecure  bool                             `json:"allow_insecure"`
-	FollowRedirect *bool                            `json:"follow_redirect"`
+	FollowRedirect bool                             `json:"follow_redirect"`
 	CAFile         spec.AbsPath                     `json:"ca_file"`
 }
 
@@ -64,7 +64,7 @@ func observe(ctx context.Context, check *sdk.VerbCheck, in input) (spec.CheckOut
 	}
 	to := transport{check, in}
 	client := http.Client{Transport: &http.Transport{DialContext: to.dial, DialTLSContext: to.dialTLS, DisableKeepAlives: true}}
-	if in.FollowRedirect != nil && !*in.FollowRedirect {
+	if !in.FollowRedirect {
 		client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	}
 	asked := fmt.Sprintf("%s %s", request.Method, address.Redacted())

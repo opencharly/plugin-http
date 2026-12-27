@@ -6,11 +6,14 @@ import (
 	"github.com/opencharly/spec/spec"
 )
 
+// #HttpStatus — an HTTP status code; a written value is always compared, never read as absent.
+type HttpStatus int64
+
 // #HttpRequestFields — the request, and what its answer must be.
 type HttpRequestFields struct {
 	Request_method string `yaml:"request_method,omitempty" json:"request_method,omitempty"`
 
-	Status int64 `yaml:"status,omitempty" json:"status,omitempty"`
+	Status HttpStatus `yaml:"status,omitempty" json:"status,omitempty"`
 
 	Body spec.Matcher `yaml:"body,omitempty" json:"body,omitempty"`
 
@@ -20,7 +23,7 @@ type HttpRequestFields struct {
 
 	Allow_insecure bool `yaml:"allow_insecure,omitempty" json:"allow_insecure,omitempty"`
 
-	Follow_redirect bool `yaml:"follow_redirect,omitempty" json:"follow_redirect,omitempty"`
+	Follow_redirect bool `yaml:"follow_redirect,omitempty" json:"follow_redirect"`
 
 	Ca_file spec.AbsPath `yaml:"ca_file,omitempty" json:"ca_file,omitempty"`
 }
@@ -32,7 +35,7 @@ type HttpCheckAlt struct {
 
 		Request_method string `yaml:"request_method,omitempty" json:"request_method,omitempty"`
 
-		Status int64 `yaml:"status,omitempty" json:"status,omitempty"`
+		Status HttpStatus `yaml:"status,omitempty" json:"status,omitempty"`
 
 		Body spec.Matcher `yaml:"body,omitempty" json:"body,omitempty"`
 
@@ -42,7 +45,7 @@ type HttpCheckAlt struct {
 
 		Allow_insecure bool `yaml:"allow_insecure,omitempty" json:"allow_insecure,omitempty"`
 
-		Follow_redirect bool `yaml:"follow_redirect,omitempty" json:"follow_redirect,omitempty"`
+		Follow_redirect bool `yaml:"follow_redirect,omitempty" json:"follow_redirect"`
 
 		Ca_file spec.AbsPath `yaml:"ca_file,omitempty" json:"ca_file,omitempty"`
 	} `yaml:"url,omitempty" json:"url"`
@@ -52,7 +55,7 @@ type HttpCheckAlt struct {
 
 		Request_method string `yaml:"request_method,omitempty" json:"request_method,omitempty"`
 
-		Status int64 `yaml:"status,omitempty" json:"status,omitempty"`
+		Status HttpStatus `yaml:"status,omitempty" json:"status,omitempty"`
 
 		Body spec.Matcher `yaml:"body,omitempty" json:"body,omitempty"`
 
@@ -62,7 +65,7 @@ type HttpCheckAlt struct {
 
 		Allow_insecure bool `yaml:"allow_insecure,omitempty" json:"allow_insecure,omitempty"`
 
-		Follow_redirect bool `yaml:"follow_redirect,omitempty" json:"follow_redirect,omitempty"`
+		Follow_redirect bool `yaml:"follow_redirect,omitempty" json:"follow_redirect"`
 
 		Ca_file spec.AbsPath `yaml:"ca_file,omitempty" json:"ca_file,omitempty"`
 	} `yaml:"endpoint,omitempty" json:"endpoint"`
@@ -70,3 +73,7 @@ type HttpCheckAlt struct {
 
 // #HttpCheck — what a check writes under `http`: exactly one of the forms.
 type HttpCheck map[string]any
+
+// #HttpAccess — the accesses of its venue the verb needs (D-VENUE-2, D-SCH-10): `forward` to reach the
+// server, and `exec` where the place's trusted certificate authorities are read for `https`.
+type HttpAccess []any /* CUE closed list */
