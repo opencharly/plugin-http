@@ -1,71 +1,52 @@
 # plugin-http
 
-The `http` check verb for [opencharly/charly](https://github.com/opencharly/charly) —
-an HTTP request matched against status / body / headers.
-
-The verb issues the request from the charly host's network namespace under
-`charly check live` (via `cc.HTTPDo` — in-process the engine dials, out of
-process the request crosses the `CheckContextService` reverse channel and the
-host dials), or from inside the disposable container via `curl` under
-`charly check box` (`cc.Exec`).
+The `http` check verb: sends one HTTP request from where the check runs, and compares the answer.
 
 ## What it provides
 
-| Capability | Surface |
+- `verb:http` — takes exactly one of a `url`, or the name of an `endpoint` that the check's stack provides. An
+  endpoint gives the whole address, so nobody writes it twice; its `protocol` must be `http`. The check passes when the server answers
+  and everything the check names holds.
+
+| Field | What it says |
 |---|---|
-| `verb:http` | the declarative `http:` check step any candy or box can bake into its plan |
+| `status` | the status of the answer; without it every status will do |
+| `header` | for each header, what its value must be; one sent twice is compared as `a, b` |
+| `body` | what the body must be |
+| `request_method` | `get`, the default, or `post`, `put`, `delete`, `head` |
+| `request_body` | the text that is sent |
+| `follow_redirect` | with `false`, a redirect is itself the answer |
+| `ca_file` | a file, where the check runs, with the certificate authorities to trust |
+| `allow_insecure` | with `true`, every certificate will do |
 
-## The verb
+The request is sent as a program there would send it: the names that place knows are resolved, and an `https`
+server is trusted when that place trusts it. No HTTP program is needed there; for `https` the check reads the
+trusted authorities with a shell and `cat`.
 
-An authored `http: <url>` step (scalar sugar) or
-`http: {http: …, status: …}` (map form). The `http`-exclusive fields live in the
-plugin's own `#HttpInput` (`schema/http.cue`); the matcher evaluation reuses the
-shared `sdk.MatchAll`.
+A server that does not answer fails the check, so a `retry` waits for it.
 
-| Field | Meaning |
-|---|---|
-| `http` | the URL to request (the verb discriminator) |
-| `status` | the expected HTTP status code |
-| `body` | matchers applied to the response body |
-| `headers` | matchers applied to the response headers |
-| `method` | the request method |
-| `request_body` | the request body |
-| `allow_insecure` | skip TLS verification |
-| `no_follow_redirects` | do not follow redirects |
-| `ca_file` | a CA bundle to trust (resolved host-side) |
+## Use it
 
-Under `charly check box` only `status` and `body` are checked (the in-container
-path uses `curl`); full header matching is host-side.
+The verb is built into charly, so a check in a candy or a deployment names only the request:
 
 ```yaml
-- check: the service answers with 200
-  id: http-ok
-  http:
-      http: http://localhost/health
-      status: 200
-  context: [runtime]
+- check: the page greets the reader
+  http: {endpoint: page, body: {contains: hello}}
+  retry: {until: 30s}
+
+- check: the service reports that it is healthy
+  http: {url: "http://127.0.0.1:8080/health", status: 200, body: {json: {path: state, match: {equals: ok}}}}
+
+- check: plain http leads to https
+  http: {url: "http://127.0.0.1/", follow_redirect: false, status: 301, header: {Location: {matches: "^https:"}}}
 ```
 
-## How to use it
+Full reference: https://opencharly.ai/reference/plugin/github-com-opencharly-plugin-http/plugin-http/
 
-Compose the plugin candy in a box or check bed's `candy:` list:
+## OpenCharly
 
-```yaml
-- '@github.com/opencharly/plugin-http/candy/plugin-http:<tag>'
-```
+**The hive coding tool for you and your agents.**
 
-## Layout
-
-- `candy/plugin-http/` — the plugin module: `plugin.go`, `schema/http.cue` (the
-  self-contained `#HttpInput`), `params/cue_types_gen.go`, `cmd/serve/main.go`.
-- `candy/plugin-http/charly.yml` — the `plugin-http:` candy entity.
-- `charly.yml` — the root project manifest (`discover: candy`).
-- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
-
-## Related
-
-- Owning skill: `/charly-check:check` — the check verb catalog. This candy
-  carries no `skill:` entity of its own; the gap is tracked in
-  [opencharly/opencharly#291](https://github.com/opencharly/opencharly/issues/291).
-- `/charly-internals:plugin` — the plugin/provider model.
-- [`opencharly/charly`](https://github.com/opencharly/charly) — the charly CLI.
+- Documentation: https://opencharly.ai
+- Development happens in the [opencharly/opencharly](https://github.com/opencharly/opencharly) umbrella: its README is the development setup, its `AGENTS.md` is the rulebook.
+- Issues: file them in this repository, through the org issue form.
