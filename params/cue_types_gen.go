@@ -15,7 +15,7 @@ type HttpRequestFields struct {
 
 	Status HttpStatus `yaml:"status,omitempty" json:"status,omitempty"`
 
-	Body spec.Matcher `yaml:"body,omitempty" json:"body,omitempty"`
+	Body spec.Matcher `yaml:"body,omitempty" json:"body,omitempty,omitzero"`
 
 	Header map[string]spec.Matcher `yaml:"header,omitempty" json:"header,omitempty"`
 
@@ -37,7 +37,7 @@ type HttpCheckAlt struct {
 
 		Status HttpStatus `yaml:"status,omitempty" json:"status,omitempty"`
 
-		Body spec.Matcher `yaml:"body,omitempty" json:"body,omitempty"`
+		Body spec.Matcher `yaml:"body,omitempty" json:"body,omitempty,omitzero"`
 
 		Header map[string]spec.Matcher `yaml:"header,omitempty" json:"header,omitempty"`
 
@@ -57,7 +57,7 @@ type HttpCheckAlt struct {
 
 		Status HttpStatus `yaml:"status,omitempty" json:"status,omitempty"`
 
-		Body spec.Matcher `yaml:"body,omitempty" json:"body,omitempty"`
+		Body spec.Matcher `yaml:"body,omitempty" json:"body,omitempty,omitzero"`
 
 		Header map[string]spec.Matcher `yaml:"header,omitempty" json:"header,omitempty"`
 
