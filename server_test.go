@@ -228,8 +228,10 @@ func TestNoConnectionOutlivesTheCheck(t *testing.T) {
 		go func() {
 			conn, err := ln.Accept()
 			if err == nil {
-				_, _ = io.WriteString(conn, c.answer)
 				_ = conn.SetReadDeadline(time.Now().Add(5 * time.Second))
+				// The request comes first: a client drops an answer that arrives before it asked.
+				_, _ = conn.Read(make([]byte, 4096))
+				_, _ = io.WriteString(conn, c.answer)
 				_, err = io.Copy(io.Discard, conn) // ends without an error when the other side closes
 			}
 			ended <- err
@@ -247,7 +249,7 @@ func TestNoConnectionOutlivesTheCheck(t *testing.T) {
 func TestThePluginAnswersAnErrorWhenItMayNotAsk(t *testing.T) {
 	plugin := plugintest.Start(t, "./cmd/serve", plugintest.NewVenue("venue shell does not serve forward"))
 	for _, url := range []string{"http://127.0.0.1/", "https://127.0.0.1/"} {
-		if said, _, failed := ask(t, plugin, check{"url": url}, nil); !strings.HasPrefix(failed, "denied: ") {
+		if said, _, failed := ask(t, plugin, check{"url": url}, nil); !strings.HasPrefix(failed, "invalid: ") {
 			t.Errorf("%s: %q, error %q", url, said, failed)
 		}
 	}
