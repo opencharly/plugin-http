@@ -35,7 +35,7 @@ func TestTheSchemaTakesAnAddressOrAnEndpoint(t *testing.T) {
 }
 
 // The verb asks core for `forward` (to reach the server) and `exec` (to read the place's trusted
-// authorities under https), and its schema says so (D-VENUE-2, D-SCH-10).
+// authorities under https), and its schema says so (D-HTTP-2).
 func TestTheVerbNeedsForwardAndExec(t *testing.T) {
 	v, err := sdk.NewSchemaValidator(module, "schema")
 	if err != nil {
