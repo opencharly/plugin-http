@@ -3,7 +3,8 @@
 > The org rulebook is the umbrella [`AGENTS.md`](https://github.com/opencharly/opencharly/blob/main/AGENTS.md)
 > (opencharly/opencharly). It governs this repo. This file adds the rules only this repo has; read
 > the org rulebook first. The D-numbers are rows of the umbrella's
-> [`DESIGN.md`](https://github.com/opencharly/opencharly/blob/main/DESIGN.md).
+> [`DESIGN.md`](https://github.com/opencharly/opencharly/blob/main/DESIGN.md), and the `http` word's of this
+> repository's [`DESIGN.md`](DESIGN.md).
 
 ## C0 for this repo
 
@@ -13,7 +14,7 @@
 
 ## One implementation asks, from the venue
 
-*Enforces: C3 (D-VERB-8, D-VENUE-5), C4.* **When:** you change how the verb reaches a server. **Do:** open every
+*Enforces: C3 (D-HTTP-1, D-HTTP-2), C4.* **When:** you change how the verb reaches a server. **Do:** open every
 connection with the host method `forward`, those of a redirect too, and read certificate authorities in the venue.
 Never add a second way, such as `curl`: a field that only one of two ways knows passes unread in the other.
 **Done when:** `TestTheAnswerOfAServerOfTheVenueIsCompared`, `TestACertificateIsJudgedAsInTheVenue` and
@@ -21,7 +22,7 @@ Never add a second way, such as `curl`: a field that only one of two ways knows 
 
 ## The schema is the one source of the input
 
-*Enforces: C4 (D-SCH-3, D-VERB-3, D-VERB-9).* **When:** you change what a check may write under `http`.
+*Enforces: C4 (D-HTTP-1, D-HTTP-2).* **When:** you change what a check may write under `http`.
 **Do:** edit `#HttpCheck` in `schema/http.cue` and run `go test ./params -update`, which writes
 `params/cue_types_gen.go`. `#HttpCheck` describes the value under the word, never the word as a key, and
 none of the check's own fields, such as `run_as`, `timeout` and `retry`: they are `spec`'s, the same for
