@@ -259,7 +259,7 @@ func TestThePluginAnswersAnErrorWhenItMayNotAsk(t *testing.T) {
 }
 
 // A cancelled call stops the request where it runs and answers cancelled, never a failed verdict
-// (D-PROTO-8). The request is bound to the check's context, so the server sees it end.
+// The request is bound to the check's context, so the server sees it end.
 func TestACancelledCheckStopsTheRequest(t *testing.T) {
 	for name, path := range map[string]string{"before the answer": "/hold", "while the body is read": "/body"} {
 		t.Run(name, func(t *testing.T) {
