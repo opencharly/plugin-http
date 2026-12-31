@@ -1,5 +1,5 @@
 // Package httpcheck is the `http` check verb: it sends one request from where the check runs and compares the
-// answer (D-VERB-8).
+// answer (D-HTTP-1).
 //
 // One server serves it in both places a plugin runs: core calls NewServer in its own process for
 // the copy its binary carries, and cmd/serve starts the same server as a process of its own

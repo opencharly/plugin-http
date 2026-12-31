@@ -1,5 +1,5 @@
 // The `http` verb: what a server answers to one request. The fields beside it, such as run_as and timeout, are
-// spec's, not the verb's (D-VERB-3).
+// spec's, not the verb's.
 //
 // params/cue_types_gen.go is generated from this file; params/params_test.go holds the two together.
 
@@ -26,7 +26,7 @@ _requestMethodWord: [for w, _ in _requestMethod {w}]
 	ca_file?:         schema.#AbsPath
 }
 
-// #HttpCheckAlt — the two forms of the check (D-VERB-8): an address, or an endpoint the check's stack provides.
+// #HttpCheckAlt — the two forms of the check (D-HTTP-1): an address, or an endpoint the check's stack provides.
 #HttpCheckAlt: {
 	url: {url!: schema.#Url, #HttpRequestFields...}
 	endpoint: {endpoint!: schema.#Name, #HttpRequestFields...}
@@ -35,6 +35,6 @@ _requestMethodWord: [for w, _ in _requestMethod {w}]
 // #HttpCheck — what a check writes under `http`: exactly one of the forms.
 #HttpCheck: or([for _, a in #HttpCheckAlt {a}])
 
-// #HttpAccess — the accesses of its venue the verb needs (D-VENUE-2, D-SCH-10): `forward` to reach the
+// #HttpAccess — the accesses of its venue the verb needs: `forward` to reach the
 // server, and `exec` where the place's trusted certificate authorities are read for `https`.
 #HttpAccess: ["forward", "exec"]
