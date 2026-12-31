@@ -28,7 +28,7 @@ type HttpRequestFields struct {
 	Ca_file spec.AbsPath `yaml:"ca_file,omitempty" json:"ca_file,omitempty"`
 }
 
-// #HttpCheckAlt — the two forms of the check (D-VERB-8): an address, or an endpoint the check's stack provides.
+// #HttpCheckAlt — the two forms of the check (D-HTTP-1): an address, or an endpoint the check's stack provides.
 type HttpCheckAlt struct {
 	Url struct {
 		Url spec.Url `yaml:"url,omitempty" json:"url"`
@@ -74,6 +74,6 @@ type HttpCheckAlt struct {
 // #HttpCheck — what a check writes under `http`: exactly one of the forms.
 type HttpCheck map[string]any
 
-// #HttpAccess — the accesses of its venue the verb needs (D-VENUE-2, D-SCH-10): `forward` to reach the
+// #HttpAccess — the accesses of its venue the verb needs: `forward` to reach the
 // server, and `exec` where the place's trusted certificate authorities are read for `https`.
 type HttpAccess []any /* CUE closed list */
